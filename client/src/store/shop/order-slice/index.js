@@ -1,14 +1,15 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
+import API_BASE_URL from "@/lib/api";
 
-const API = "http://localhost:5000/api/shop/order"; // base path
+const API = `${API_BASE_URL}/shop/order`; // base path
 
 /* ------------------------------------------------------------------ */
 /*   INITIAL STATE                                                    */
 /* ------------------------------------------------------------------ */
 const initialState = {
-  /** Returned by create‑order */
-  formUrl: null, // e.g. https://rc‑epay.esewa.com.np/api/epay/main/v2/form
+  /** Returned by create-order */
+  formUrl: null, // e.g. https://rc-epay.esewa.com.np/api/epay/main/v2/form
   formData: null, // { amount, total_amount, transaction_uuid, ... }
   orderId: null,
 
@@ -107,7 +108,6 @@ const shoppingOrderSlice = createSlice({
       })
       .addCase(verifyEsewaPayment.fulfilled, (state, { payload }) => {
         state.isLoading = false;
-        // you might want to merge the confirmed order into orderDetails here
         state.orderDetails = payload.data;
       })
       .addCase(verifyEsewaPayment.rejected, (state) => {

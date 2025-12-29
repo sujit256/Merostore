@@ -1,16 +1,19 @@
+import API_BASE_URL from "@/lib/api";
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
+
 
 const initialState = {
   orderList: [],
   orderDetails: null,
+  isLoading: false,  // Add this - it was missing in your initial state
 };
 
 export const getAllOrdersForAdmin = createAsyncThunk(
   "/order/getAllOrdersForAdmin",
   async () => {
     const response = await axios.get(
-      `http://localhost:5000/api/admin/orders/get`
+      `${API_BASE_URL}/admin/orders/get`
     );
 
     return response.data;
@@ -21,7 +24,7 @@ export const getOrderDetailsForAdmin = createAsyncThunk(
   "/order/getOrderDetailsForAdmin",
   async (id) => {
     const response = await axios.get(
-      `http://localhost:5000/api/admin/orders/details/${id}`
+      `${API_BASE_URL}/admin/orders/details/${id}`
     );
 
     return response.data;
@@ -32,7 +35,7 @@ export const updateOrderStatus = createAsyncThunk(
   "/order/updateOrderStatus",
   async ({ id, orderStatus }) => {
     const response = await axios.put(
-      `http://localhost:5000/api/admin/orders/update/${id}`,
+      `${API_BASE_URL}/admin/orders/update/${id}`,
       {
         orderStatus,
       }
@@ -48,7 +51,6 @@ const adminOrderSlice = createSlice({
   reducers: {
     resetOrderDetails: (state) => {
       console.log("resetOrderDetails");
-
       state.orderDetails = null;
     },
   },

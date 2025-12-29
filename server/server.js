@@ -2,6 +2,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 require("dotenv").config();
+const path = require("path");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
@@ -22,10 +23,7 @@ const commonFeatureRouter = require("./routes/common/feature-routes");
 
 // ------------------------ DATABASE ------------------------
 mongoose
-  .connect(process.env.MONGO_URL, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-  })
+  .connect(process.env.MONGO_URL)
   .then(() => console.log("MongoDB connected"))
   .catch((error) => console.log("MongoDB connection error:", error));
 
@@ -36,7 +34,7 @@ const PORT = process.env.PORT || 5000;
 // ------------------------ MIDDLEWARE ------------------------
 app.use(
   cors({
-    origin: process.env.CLIENT_APP_URL, // allow your frontend URL
+    origin: process.env.CLIENT_APP_URL || "http://localhost:5173" , // allow your frontend URL
     methods: ["GET", "POST", "DELETE", "PUT"],
     allowedHeaders: ["Content-Type", "Authorization", "Cache-Control", "Expires", "Pragma"],
     credentials: true,
@@ -59,6 +57,15 @@ app.use("/api/shop/search", shopSearchRouter);
 app.use("/api/shop/review", shopReviewRouter);
 
 app.use("/api/common/feature", commonFeatureRouter);
+
+// Serve static assets in production
+if (process.env.NODE_ENV === "production") {
+  app.use(express.static(path.join(__dirname, "../client/dist")));
+
+  app.get("*", (req, res) => {
+    res.sendFile(path.join(__dirname, "../client", "dist", "index.html"));
+  });
+}
 
 // ------------------------ START SERVER ------------------------
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
